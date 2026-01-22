@@ -1,0 +1,11 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ansible/ansible-lint/main/src/ansiblelint/schemas/ansible.json#/$defs/playbook
+# Traefik reverse proxy deployment
+# Prerequisite: Docker Swarm must be initialized
+
+- name: Deploy Traefik
+  hosts: "{{ groups['managers'][0] }}"
+  become: true
+  roles:
+    - role: traefik_deploy
+      tags: traefik

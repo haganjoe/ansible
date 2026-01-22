@@ -1,0 +1,19 @@
+---
+# New host initialization playbook
+# Run this on newly provisioned hosts before adding to main inventory
+#
+# Usage:
+#   ansible-playbook playbooks/bootstrap.yml -i "hostname," -u root --ask-pass
+#
+# This playbook:
+#   - Creates ansible service account
+#   - Configures SSH keys
+#   - Installs base packages
+#   - Sets timezone and NTP
+
+- name: Bootstrap new host
+  hosts: all
+  become: true
+  gather_facts: true
+  roles:
+    - common

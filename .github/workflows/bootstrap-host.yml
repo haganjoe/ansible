@@ -1,0 +1,68 @@
+name: Bootstrap Host
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_host:
+        description: 'Hostname or IP of the new host'
+        required: true
+        type: string
+      ansible_user:
+        description: 'SSH user for initial connection'
+        required: false
+        default: 'root'
+        type: string
+      dry_run:
+        description: 'Run in check mode (dry-run)'
+        required: false
+        default: false
+        type: boolean
+
+env:
+  ANSIBLE_FORCE_COLOR: 'true'
+  ANSIBLE_HOST_KEY_CHECKING: 'False'
+
+jobs:
+  bootstrap:
+    name: Bootstrap New Host
+    runs-on: self-hosted
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Ansible
+        uses: ./.github/actions/ansible-setup
+        with:
+          ssh_private_key: ${{ secrets.SSH_PRIVATE_KEY }}
+          netbox_token: ${{ secrets.NETBOX_TOKEN }}
+
+      - name: Validate target host
+        run: |
+          echo "Target host: ${{ github.event.inputs.target_host }}"
+          echo "Ansible user: ${{ github.event.inputs.ansible_user }}"
+          
+          # Basic validation
+          if [[ -z "${{ github.event.inputs.target_host }}" ]]; then
+            echo "ERROR: target_host is required"
+            exit 1
+          fi
+
+      - name: Bootstrap host
+        run: |
+          CHECK_FLAG=${{ github.event.inputs.dry_run == 'true' && '--check --diff' || '' }}
+          
+          ansible-playbook playbooks/bootstrap.yml $CHECK_FLAG \
+            -i "${{ github.event.inputs.target_host }}," \
+            -u "${{ github.event.inputs.ansible_user }}"
+
+      - name: Bootstrap Summary
+        if: success()
+        run: |
+          echo "## Host Bootstrap Complete" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Host:** ${{ github.event.inputs.target_host }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Next Steps" >> $GITHUB_STEP_SUMMARY
+          echo "1. Add host to Netbox inventory" >> $GITHUB_STEP_SUMMARY
+          echo "2. Assign appropriate groups (docker_swarm, managers, workers, etc.)" >> $GITHUB_STEP_SUMMARY
+          echo "3. Run appropriate deployment workflow" >> $GITHUB_STEP_SUMMARY

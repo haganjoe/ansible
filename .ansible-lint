@@ -1,0 +1,24 @@
+---
+# Ansible-lint configuration
+
+# Exclude paths
+exclude_paths:
+  - .cache/
+  - .github/
+  - docs/
+
+# Skip specific rules
+skip_list:
+  - yaml[line-length]  # Allow long lines in templates
+  - name[template]     # Allow variables in task names
+
+# Enable optional rules
+enable_list:
+  - no-log-password
+  - no-same-owner
+
+# Treat warnings as errors in CI
+strict: true
+
+# Use progressive mode (fewer errors on existing code)
+progressive: true

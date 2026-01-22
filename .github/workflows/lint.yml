@@ -1,0 +1,41 @@
+name: Lint
+
+on:
+  pull_request:
+    paths:
+      - '**.yml'
+      - '**.yaml'
+      - 'roles/**'
+      - 'playbooks/**'
+      - 'inventory/**'
+  push:
+    branches: [main]
+    paths:
+      - '**.yml'
+      - '**.yaml'
+      - 'roles/**'
+      - 'playbooks/**'
+      - 'inventory/**'
+
+jobs:
+  lint:
+    name: Ansible Lint
+    runs-on: self-hosted
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Ansible
+        uses: ./.github/actions/ansible-setup
+        with:
+          ssh_private_key: ${{ secrets.SSH_PRIVATE_KEY }}
+          netbox_token: ${{ secrets.NETBOX_TOKEN }}
+
+      - name: Run yamllint
+        run: yamllint -c .yamllint.yml .
+
+      - name: Run ansible-lint
+        run: ansible-lint --force-color playbooks/
+
+      - name: Syntax check
+        run: ansible-playbook playbooks/site.yml --syntax-check

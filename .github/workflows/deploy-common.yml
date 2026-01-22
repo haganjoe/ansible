@@ -1,0 +1,81 @@
+name: Deploy Common
+
+on:
+  pull_request:
+    paths:
+      - 'roles/common/**'
+      - 'playbooks/common.yml'
+      - 'inventory/**/group_vars/all.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'roles/common/**'
+      - 'playbooks/common.yml'
+      - 'inventory/**/group_vars/all.yml'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run in check mode (dry-run)'
+        required: false
+        default: false
+        type: boolean
+
+env:
+  ANSIBLE_FORCE_COLOR: 'true'
+  ANSIBLE_HOST_KEY_CHECKING: 'False'
+
+jobs:
+  plan:
+    name: Plan (Dry-Run)
+    runs-on: self-hosted
+    if: github.event_name == 'pull_request'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Ansible
+        uses: ./.github/actions/ansible-setup
+        with:
+          ssh_private_key: ${{ secrets.SSH_PRIVATE_KEY }}
+          netbox_token: ${{ secrets.NETBOX_TOKEN }}
+
+      - name: Ansible Check (Dry-Run)
+        run: |
+          ansible-playbook playbooks/common.yml --check --diff
+
+  apply:
+    name: Apply
+    runs-on: self-hosted
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Ansible
+        uses: ./.github/actions/ansible-setup
+        with:
+          ssh_private_key: ${{ secrets.SSH_PRIVATE_KEY }}
+          netbox_token: ${{ secrets.NETBOX_TOKEN }}
+
+      - name: Deploy Common Configuration
+        run: |
+          ansible-playbook playbooks/common.yml
+
+  manual:
+    name: Manual Deploy
+    runs-on: self-hosted
+    if: github.event_name == 'workflow_dispatch'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Ansible
+        uses: ./.github/actions/ansible-setup
+        with:
+          ssh_private_key: ${{ secrets.SSH_PRIVATE_KEY }}
+          netbox_token: ${{ secrets.NETBOX_TOKEN }}
+
+      - name: Deploy Common Configuration
+        run: |
+          CHECK_FLAG=${{ github.event.inputs.dry_run == 'true' && '--check --diff' || '' }}
+          ansible-playbook playbooks/common.yml $CHECK_FLAG

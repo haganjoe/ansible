@@ -1,0 +1,35 @@
+---
+# Docker Swarm cluster infrastructure
+# Includes: disk mount, NFS, swarm init, node joins
+# Does NOT include service deployments
+
+- name: Mount secondary disk
+  hosts: docker_swarm
+  become: true
+  roles:
+    - disk_mount
+
+- name: Mount NFS share
+  hosts: docker_swarm
+  become: true
+  roles:
+    - mount_nfs
+
+- name: Initialize Docker Swarm
+  hosts: managers[0]
+  become: true
+  roles:
+    - docker_swarm_init
+
+- name: Join additional managers
+  hosts: managers:!managers[0]
+  become: true
+  serial: 1
+  roles:
+    - docker_swarm_manager_join
+
+- name: Join workers
+  hosts: workers
+  become: true
+  roles:
+    - docker_swarm_worker_join

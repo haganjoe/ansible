@@ -1,0 +1,41 @@
+---
+# Observability Stack Configuration Variables
+# Copy to vars/observability.yml and fill in your values
+# OR set these as environment variables / GitHub secrets
+
+# Grafana Configuration
+grafana_admin_user: "admin"
+grafana_admin_password: "{{ lookup('env', 'GRAFANA_ADMIN_PASSWORD') }}"
+grafana_host: "grafana.home.haganifi.com"
+
+# Prometheus Configuration
+prometheus_host: "prometheus.home.haganifi.com"
+prometheus_retention: "30d"
+prometheus_retention_size: "10GB"
+
+# Loki Configuration
+loki_host: "loki.home.haganifi.com"
+loki_retention: "744h"  # 31 days
+
+# UniFi Poller Configuration (for UniFi metrics)
+unpoller_unifi_user: "{{ lookup('env', 'UNPOLLER_UNIFI_USER') }}"
+unpoller_unifi_pass: "{{ lookup('env', 'UNPOLLER_UNIFI_PASS') }}"
+unpoller_unifi_url: "https://10.0.1.1"
+
+# Proxmox Exporter Configuration
+pve_api_user: "{{ lookup('env', 'PVE_API_USER') }}"
+pve_api_token_name: "{{ lookup('env', 'PVE_API_TOKEN_NAME') }}"
+pve_api_token_value: "{{ lookup('env', 'PVE_API_TOKEN_VALUE') }}"
+pve_hosts:
+  - host: "hfi-server-01"
+    ip: "10.0.10.11"
+  - host: "hfi-server-02"
+    ip: "10.0.10.12"
+
+# Stack Version
+observability_grafana_version: "11.0"
+observability_prometheus_version: "v2.52.0"
+observability_loki_version: "3.0.0"
+
+# Network Configuration
+observability_network: "traefik_public"

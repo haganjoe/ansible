@@ -1,0 +1,9 @@
+---
+# Observability stack deployment (Prometheus, Loki, Grafana)
+# Prerequisite: Docker Swarm and Traefik must be running
+
+- name: Deploy Observability Stack
+  hosts: managers[0]
+  become: true
+  roles:
+    - observability_deploy

@@ -1,0 +1,21 @@
+---
+# Master playbook - full infrastructure deployment
+# Use component playbooks for targeted deployments
+
+- name: Apply common configuration
+  ansible.builtin.import_playbook: common.yml
+
+- name: Configure Docker Swarm cluster
+  ansible.builtin.import_playbook: swarm-cluster.yml
+
+- name: Deploy Portainer
+  ansible.builtin.import_playbook: portainer.yml
+
+- name: Deploy Traefik
+  ansible.builtin.import_playbook: traefik.yml
+
+- name: Deploy Netbox
+  ansible.builtin.import_playbook: netbox.yml
+
+- name: Deploy Observability
+  ansible.builtin.import_playbook: observability.yml

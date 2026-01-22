@@ -1,0 +1,25 @@
+---
+# Traefik Configuration Variables
+# Copy to vars/traefik.yml and fill in your values
+# OR set these as environment variables / GitHub secrets
+
+# Cloudflare DNS Challenge
+cf_dns_api_token: "{{ lookup('env', 'CF_DNS_API_TOKEN') }}"
+
+# Dashboard Authentication
+traefik_dashboard_user: "{{ lookup('env', 'TRAEFIK_DASHBOARD_USER') | default('admin') }}"
+traefik_dashboard_password: "{{ lookup('env', 'TRAEFIK_DASHBOARD_PASSWORD') }}"
+
+# Domain Configuration
+traefik_dashboard_host: "traefik.home.haganifi.com"
+traefik_acme_email: "admin@haganifi.com"
+
+# Traefik Version
+traefik_version: "v3.0"
+
+# Network Configuration
+traefik_network: "traefik_public"
+
+# Logging
+traefik_log_level: "INFO"
+traefik_access_log: true

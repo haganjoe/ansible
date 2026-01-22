@@ -1,0 +1,72 @@
+name: Deploy All
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run in check mode (dry-run)'
+        required: false
+        default: false
+        type: boolean
+      skip_common:
+        description: 'Skip common configuration'
+        required: false
+        default: false
+        type: boolean
+
+env:
+  ANSIBLE_FORCE_COLOR: 'true'
+  ANSIBLE_HOST_KEY_CHECKING: 'False'
+
+jobs:
+  deploy:
+    name: Full Infrastructure Deployment
+    runs-on: self-hosted
+    # Optional: Require manual approval for full deployment
+    # environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Ansible
+        uses: ./.github/actions/ansible-setup
+        with:
+          ssh_private_key: ${{ secrets.SSH_PRIVATE_KEY }}
+          netbox_token: ${{ secrets.NETBOX_TOKEN }}
+
+      - name: Deploy Full Infrastructure
+        run: |
+          CHECK_FLAG=${{ github.event.inputs.dry_run == 'true' && '--check --diff' || '' }}
+          SKIP_TAGS=${{ github.event.inputs.skip_common == 'true' && '--skip-tags common' || '' }}
+          
+          ansible-playbook playbooks/site.yml $CHECK_FLAG $SKIP_TAGS \
+            -e "cf_dns_api_token=${{ secrets.CF_DNS_API_TOKEN }}" \
+            -e "traefik_dashboard_user=${{ secrets.TRAEFIK_DASHBOARD_USER }}" \
+            -e "traefik_dashboard_password=${{ secrets.TRAEFIK_DASHBOARD_PASSWORD }}" \
+            -e "netbox_db_password=${{ secrets.NETBOX_DB_PASSWORD }}" \
+            -e "netbox_redis_password=${{ secrets.NETBOX_REDIS_PASSWORD }}" \
+            -e "netbox_secret_key=${{ secrets.NETBOX_SECRET_KEY }}" \
+            -e "netbox_api_token_pepper=${{ secrets.NETBOX_API_TOKEN_PEPPER }}" \
+            -e "netbox_superuser_username=${{ secrets.NETBOX_SUPERUSER_USERNAME }}" \
+            -e "netbox_superuser_password=${{ secrets.NETBOX_SUPERUSER_PASSWORD }}" \
+            -e "netbox_superuser_email=${{ secrets.NETBOX_SUPERUSER_EMAIL }}" \
+            -e "grafana_admin_password=${{ secrets.GRAFANA_ADMIN_PASSWORD }}" \
+            -e "unpoller_unifi_user=${{ secrets.UNPOLLER_UNIFI_USER }}" \
+            -e "unpoller_unifi_pass=${{ secrets.UNPOLLER_UNIFI_PASS }}" \
+            -e "pve_api_user=${{ secrets.PVE_API_USER }}" \
+            -e "pve_api_token_name=${{ secrets.PVE_API_TOKEN_NAME }}" \
+            -e "pve_api_token_value=${{ secrets.PVE_API_TOKEN_VALUE }}"
+
+      - name: Deployment Summary
+        if: success()
+        run: |
+          echo "## Deployment Complete" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Component | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "|-----------|--------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Common | ✅ |" >> $GITHUB_STEP_SUMMARY
+          echo "| Swarm Cluster | ✅ |" >> $GITHUB_STEP_SUMMARY
+          echo "| Portainer | ✅ |" >> $GITHUB_STEP_SUMMARY
+          echo "| Traefik | ✅ |" >> $GITHUB_STEP_SUMMARY
+          echo "| Netbox | ✅ |" >> $GITHUB_STEP_SUMMARY
+          echo "| Observability | ✅ |" >> $GITHUB_STEP_SUMMARY

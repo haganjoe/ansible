@@ -1,0 +1,9 @@
+---
+# Netbox DCIM/IPAM deployment
+# Prerequisite: Docker Swarm and Traefik must be running
+
+- name: Deploy Netbox
+  hosts: managers[0]
+  become: true
+  roles:
+    - netbox_deploy

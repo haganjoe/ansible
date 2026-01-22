@@ -1,0 +1,13 @@
+# CODEOWNERS - Require review for critical files
+# https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Workflow changes require owner approval
+/.github/workflows/ @haganifi
+/.github/actions/ @haganifi
+
+# Core configuration changes
+/ansible.cfg @haganifi
+/requirements.yml @haganifi
+
+# Inventory changes (dynamic inventory configuration)
+/inventory/ @haganifi

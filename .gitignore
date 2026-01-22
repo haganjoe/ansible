@@ -1,0 +1,55 @@
+# Ansible
+*.retry
+.cache/
+logs/
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+venv/
+env/
+ENV/
+.venv
+
+# Secrets and credentials (never commit these!)
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+*.vault
+vault-password.txt
+secrets.yml
+credentials.yml
+
+# Variable files with real values (use .example files instead)
+/vars/*.yml
+!/vars/examples/
+
+# Inventory overrides (only commit examples)
+/inventory/production/host_vars/*.yml
+!/inventory/production/host_vars/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.bak
+.~lock.*
+
+# GitHub Actions local testing
+act/
+
+# Ansible Galaxy
+.galaxy_install_info

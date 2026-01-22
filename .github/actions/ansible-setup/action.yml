@@ -1,0 +1,65 @@
+name: 'Ansible Setup'
+description: 'Sets up Ansible environment with SSH keys, dependencies, and inventory validation'
+
+inputs:
+  ssh_private_key:
+    description: 'SSH private key for Ansible connections'
+    required: true
+  netbox_token:
+    description: 'Netbox API token for dynamic inventory'
+    required: true
+  extra_vars:
+    description: 'Additional variables to pass to ansible-playbook (JSON format)'
+    required: false
+    default: '{}'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+        cache: 'pip'
+
+    - name: Install Ansible and dependencies
+      shell: bash
+      run: |
+        pip install --upgrade pip
+        pip install ansible ansible-lint yamllint jmespath netaddr pynetbox pytz
+
+    - name: Install Ansible collections
+      shell: bash
+      run: |
+        ansible-galaxy collection install -r requirements.yml --force
+
+    - name: Configure SSH
+      shell: bash
+      run: |
+        mkdir -p ~/.ssh
+        echo "${{ inputs.ssh_private_key }}" > ~/.ssh/id_ed25519
+        chmod 600 ~/.ssh/id_ed25519
+        # Validate key format
+        head -1 ~/.ssh/id_ed25519 | grep -q "BEGIN OPENSSH PRIVATE KEY" || \
+          (echo "ERROR: Invalid SSH key format" && exit 1)
+
+    - name: Configure Netbox token
+      shell: bash
+      run: echo "NETBOX_TOKEN=${{ inputs.netbox_token }}" >> $GITHUB_ENV
+
+    - name: Create cache directories
+      shell: bash
+      run: |
+        mkdir -p .cache/netbox_inventory
+        mkdir -p .cache/facts
+        mkdir -p logs
+
+    - name: Validate inventory
+      shell: bash
+      run: |
+        ansible-inventory --list > /dev/null
+        echo "✅ Inventory validation successful"
+
+    - name: Display Ansible version
+      shell: bash
+      run: ansible --version

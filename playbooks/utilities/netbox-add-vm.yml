@@ -1,0 +1,77 @@
+---
+# Utility playbook: Add VM to Netbox inventory
+#
+# Usage:
+#   ansible-playbook playbooks/utilities/netbox-add-vm.yml \
+#     -e "vm_name=my-new-vm" \
+#     -e "vm_ip=10.0.100.100" \
+#     -e "vm_role=docker_swarm"
+#
+# Required variables:
+#   - vm_name: Name of the VM
+#   - vm_ip: Primary IP address
+#   - vm_role: Ansible group/role for the VM
+#
+# Optional variables:
+#   - vm_cluster: Proxmox cluster name (default: proxmox)
+#   - vm_site: Netbox site name (default: home)
+#   - vm_tenant: Netbox tenant (default: haganifi)
+
+- name: Add VM to Netbox
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    netbox_url: "https://netbox.home.haganifi.com"
+    netbox_token: "{{ lookup('env', 'NETBOX_TOKEN') }}"
+    vm_cluster: "proxmox"
+    vm_site: "home"
+    vm_tenant: "haganifi"
+  tasks:
+    - name: Validate required variables
+      ansible.builtin.assert:
+        that:
+          - vm_name is defined
+          - vm_ip is defined
+          - vm_role is defined
+        fail_msg: "Required variables: vm_name, vm_ip, vm_role"
+
+    - name: Create virtual machine in Netbox
+      netbox.netbox.netbox_virtual_machine:
+        netbox_url: "{{ netbox_url }}"
+        netbox_token: "{{ netbox_token }}"
+        data:
+          name: "{{ vm_name }}"
+          cluster: "{{ vm_cluster }}"
+          site: "{{ vm_site }}"
+          tenant: "{{ vm_tenant }}"
+          role: "{{ vm_role }}"
+          status: active
+        state: present
+      register: vm_result
+
+    - name: Create primary interface
+      netbox.netbox.netbox_vm_interface:
+        netbox_url: "{{ netbox_url }}"
+        netbox_token: "{{ netbox_token }}"
+        data:
+          virtual_machine: "{{ vm_name }}"
+          name: eth0
+          enabled: true
+        state: present
+
+    - name: Assign IP address
+      netbox.netbox.netbox_ip_address:
+        netbox_url: "{{ netbox_url }}"
+        netbox_token: "{{ netbox_token }}"
+        data:
+          address: "{{ vm_ip }}/24"
+          assigned_object:
+            virtual_machine: "{{ vm_name }}"
+            name: eth0
+          status: active
+        state: present
+
+    - name: Display result
+      ansible.builtin.debug:
+        msg: "VM {{ vm_name }} ({{ vm_ip }}) added to Netbox with role {{ vm_role }}"

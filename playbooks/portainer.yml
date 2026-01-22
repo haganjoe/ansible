@@ -1,0 +1,9 @@
+---
+# Portainer CE deployment
+# Prerequisite: Docker Swarm must be initialized
+
+- name: Deploy Portainer CE
+  hosts: managers[0]
+  become: true
+  roles:
+    - portainer_deploy

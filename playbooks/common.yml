@@ -1,0 +1,9 @@
+---
+# Base configuration for all hosts
+# Includes: packages, timezone, NTP, SSH hardening
+
+- name: Apply common configuration
+  hosts: all
+  become: true
+  roles:
+    - common

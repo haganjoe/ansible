@@ -1,0 +1,31 @@
+---
+# Netbox Configuration Variables
+# Copy to vars/netbox.yml and fill in your values
+# OR set these as environment variables / GitHub secrets
+
+# Database Configuration
+netbox_db_name: "netbox"
+netbox_db_user: "netbox"
+netbox_db_password: "{{ lookup('env', 'NETBOX_DB_PASSWORD') }}"
+
+# Redis Configuration
+netbox_redis_password: "{{ lookup('env', 'NETBOX_REDIS_PASSWORD') }}"
+
+# Security Keys (50+ characters each)
+netbox_secret_key: "{{ lookup('env', 'NETBOX_SECRET_KEY') }}"
+netbox_api_token_pepper: "{{ lookup('env', 'NETBOX_API_TOKEN_PEPPER') }}"
+
+# Superuser Configuration
+netbox_superuser_username: "{{ lookup('env', 'NETBOX_SUPERUSER_USERNAME') | default('admin') }}"
+netbox_superuser_password: "{{ lookup('env', 'NETBOX_SUPERUSER_PASSWORD') }}"
+netbox_superuser_email: "{{ lookup('env', 'NETBOX_SUPERUSER_EMAIL') | default('admin@haganifi.com') }}"
+
+# Domain Configuration
+netbox_host: "netbox.home.haganifi.com"
+netbox_url: "https://{{ netbox_host }}"
+
+# Netbox Version
+netbox_version: "v4.0"
+
+# Network Configuration
+netbox_network: "traefik_public"
